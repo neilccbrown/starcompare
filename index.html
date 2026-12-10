@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Star Compare</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Star Compare</h1>
+      <p class="intro">Compare two star ratings fairly when the number of reviews differs.</p>
+
+      <div class="items">
+        <fieldset data-item>
+          <legend>Item A</legend>
+          <label>Average rating (1–5)
+            <input data-avg inputmode="decimal" autocomplete="off" placeholder="4.4" />
+          </label>
+          <label>Number of reviews
+            <input data-count inputmode="numeric" autocomplete="off" placeholder="10" />
+          </label>
+          <div class="result" data-result></div>
+        </fieldset>
+        <fieldset data-item>
+          <legend>Item B</legend>
+          <label>Average rating (1–5)
+            <input data-avg inputmode="decimal" autocomplete="off" placeholder="4.6" />
+          </label>
+          <label>Number of reviews
+            <input data-count inputmode="numeric" autocomplete="off" placeholder="100" />
+          </label>
+          <div class="result" data-result></div>
+        </fieldset>
+      </div>
+
+      <p id="verdict" aria-live="polite"></p>
+
+      <section class="explain">
+        <h2>How it works</h2>
+        <p>
+          A rating from a handful of reviews is less trustworthy than the same rating from
+          hundreds. The <strong>adjusted score</strong> is the lower end of a 95% confidence
+          range for the item's true rating (the Wilson lower bound, z = 1.96): roughly, "how
+          good is this at least, given how little we know?" With few reviews it drops well
+          below the raw average; with many it converges to it.
+        </p>
+        <p class="caveat">
+          This is a cautious approximation. It treats the 1–5 average as a proportion, which
+          ignores how the ratings are actually spread across stars.
+        </p>
+      </section>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
