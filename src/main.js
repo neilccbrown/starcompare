@@ -3,12 +3,128 @@ import { adjustedScore } from './wilson.js';
 const items = [...document.querySelectorAll('[data-item]')];
 const verdict = document.getElementById('verdict');
 
+// "." or "," followed by exactly three digits groups thousands ("4,500" and "4.500" are 4500).
+// With a K suffix, a number written that way is still grouped ("4.500K" = 4.5 million);
+// otherwise a single separator is a decimal mark ("4,5K" and "4.6K" = 4500 and 4600).
+// Digit-string maths avoids float error. Returns NaN for anything not a whole number.
+function parseCount(text) {
+  const t = text.replace(/\s+/g, '');
+  const grouped = /^(\d+|\d{1,3}([.,]\d{3})+)$/;
+  const k = /^(.*?)k$/i.exec(t);
+  if (!k) return grouped.test(t) ? Number(t.replace(/[.,]/g, '')) : NaN;
+  const n = k[1];
+  if (grouped.test(n)) return Number(n.replace(/[.,]/g, '')) * 1000;
+  const d = /^(\d+)[.,](\d+)$/.exec(n);
+  if (!d || (d[2].length > 3 && /[1-9]/.test(d[2].slice(3)))) return NaN;
+  return Number(d[1]) * 1000 + Number(d[2].padEnd(3, '0').slice(0, 3));
+}
+
 function read(item) {
   const avg = parseFloat(item.querySelector('[data-avg]').value);
-  const count = Number(item.querySelector('[data-count]').value.replace(/,/g, ''));
-  if (!(avg >= 1 && avg <= 5) || !Number.isInteger(count) || count < 1) return null;
+  const count = parseCount(item.querySelector('[data-count]').value);
+  if (!(avg >= 0 && avg <= 5) || !Number.isInteger(count) || count < 1) return null;
   return { avg, count };
 }
+
+// The star glyph spans x 2.4..21.6 inside a 20.8-wide box (0.8 padding each side).
+// Rating parts map onto the glyph itself, not the padded box, so 2.1 sits just inside star 3.
+const PAD = 0.8, SPAN = 19.2, BOX = 20.8;
+const fillPercent = (part) => (part <= 0 ? 0 : ((PAD + (part / 10) * SPAN) / BOX) * 100);
+const STAR = 'M12 2.5l2.94 6.1 6.66.9-4.87 4.65 1.2 6.6L12 17.5l-5.93 3.25 1.2-6.6L2.4 9.5l6.66-.9z';
+const starSvg = (cls, filled) =>
+  `<svg class="${cls}" viewBox="1.6 1.5 20.8 20" aria-hidden="true"><path d="${STAR}"${filled ? '' : ' fill="none"'}/></svg>`;
+
+// Ratings are handled as integer tenths (41 = 4.1) so no float error creeps in.
+function parseTenths(text) {
+  const m = /^\s*(\d+)(?:\.(\d*))?\s*$/.exec(text);
+  if (!m) return null;
+  return Number(m[1]) * 10 + Number((m[2] || '').slice(0, 1) || 0);
+}
+const formatTenths = (t) => `${Math.floor(t / 10)}.${t % 10}`;
+
+function setupStars(item) {
+  const input = item.querySelector('[data-avg]');
+  const box = document.createElement('div');
+  box.className = 'stars';
+  box.setAttribute('aria-label', 'Tap a star to set the rating');
+  for (let i = 0; i < 5; i++) {
+    const star = document.createElement('span');
+    star.className = 'star';
+    star.innerHTML = starSvg('outline', false) + `<span class="fill current">${starSvg('solid', true)}</span><span class="fill hover">${starSvg('solid', true)}</span>`;
+    box.append(star);
+  }
+  input.after(box);
+  const stars = [...box.children];
+
+  const paint = () => {
+    const t = parseTenths(input.value);
+    const valid = t !== null && t >= 0 && t <= 50;
+    stars.forEach((star, i) => {
+      const part = valid ? Math.max(0, Math.min(10, t - i * 10)) : 0;
+      star.querySelector('.current').style.width = `${fillPercent(part)}%`;
+    });
+  };
+
+  const tenthsAt = (clientX) => {
+    // Pick the last star starting at or left of the pointer, so gaps and the ends clamp sensibly.
+    let i = 0;
+    stars.forEach((s, k) => {
+      if (clientX >= s.getBoundingClientRect().left) i = k;
+    });
+    const r = stars[i].getBoundingClientRect();
+    const frac = (((clientX - r.left) / r.width) * BOX - PAD) / SPAN * 10;
+    // First star may go down to 0.0; later stars start at their own 0.1 step.
+    const part = i === 0 ? Math.round(frac) : Math.ceil(frac);
+    return i * 10 + Math.min(10, Math.max(i === 0 ? 0 : 1, part));
+  };
+  const tip = document.createElement('div');
+  tip.className = 'tip';
+  box.append(tip);
+  const preview = (t, clientX) => {
+    stars.forEach((star, i) => {
+      const part = t === null ? 0 : Math.max(0, Math.min(10, t - i * 10));
+      star.querySelector('.hover').style.width = `${fillPercent(part)}%`;
+    });
+    tip.hidden = t === null;
+    if (t !== null) {
+      tip.textContent = formatTenths(t);
+      tip.style.left = `${clientX - box.getBoundingClientRect().left}px`;
+    }
+  };
+  preview(null);
+
+  let dragging = false;
+  box.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    dragging = true;
+    box.setPointerCapture(e.pointerId);
+    preview(tenthsAt(e.clientX), e.clientX);
+  });
+  box.addEventListener('pointermove', (e) => {
+    // Mouse hover always previews; touch only previews while a finger is down.
+    if (e.pointerType === 'touch' && !dragging) return;
+    preview(tenthsAt(e.clientX), e.clientX);
+  });
+  box.addEventListener('pointerup', (e) => {
+    if (!dragging) return;
+    dragging = false;
+    input.value = formatTenths(tenthsAt(e.clientX));
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    if (e.pointerType !== 'mouse') preview(null);
+    item.querySelector('[data-count]').focus();
+  });
+  box.addEventListener('pointercancel', () => {
+    dragging = false;
+    preview(null);
+  });
+  box.addEventListener('pointerleave', () => {
+    if (!dragging) preview(null);
+  });
+  input.addEventListener('input', paint);
+  paint();
+}
+items.forEach(setupStars);
+items[0].querySelector('[data-avg]').focus();
 
 function update() {
   const scores = items.map((item) => {
