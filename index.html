@@ -86,20 +86,26 @@
 
       <section class="explain">
         <h2>How it works</h2>
-        <p>Explanation to be written.</p>
+        <p>We instinctively know that 5 stars from three reviews is a riskier choice compared to 4.8 stars from a hundred reviews.  The reason is that there is more uncertainty with three reviews than with a hundred reviews.</p>
+        <p>We can mathematically estimate: what is the lowest rating that we might plausibly see if we received lots more reviews on this product?  For three reviews it could still go down a lot; for a hundred reviews it's less likely to go down much.  We see how far down the reviews might go to, and use that as the adjusted score.</p>
+        <p>So it's: "how bad could this possibly be?".  That sounds cynical but if you didn't want cynicism you can just go by the original average score.  If you want "how good could this possibly be?" then I envy your optimistic disposition!</p>
+      </section>
+
+      <section class="explain">
+        <h2>Caveats</h2>
+        <p>This star comparison principle is best for products like say sticky tape, where there is no real difference between customers and they are all just rating quality.  If you're looking at something like clothing or films where users have quite different needs and tastes it's probably going to be less useful.</p>
       </section>
 
       <section class="explain">
         <h2>Technical detail</h2>
         <p>
-          A rating from a handful of reviews is less trustworthy than the same rating from
-          hundreds. The <strong>adjusted score</strong> is a cautious estimate: we are 95% sure
-          the item's true rating is at least this. With few reviews it drops well below the
-          average; with many it converges to it.
+          We are calculating the confidence interval on the underlying true rating of the item.  The adjusted score is then the bottom end of this confidence interval, so we are roughly saying: we are 95% sure
+          the item's true rating is at least this. (For the statisticians out there: in 95% of multiverses where we saw this distribution of reviews, the adjusted score would be at or below the true average.)  With few reviews it drops well below the
+          average; with many it's almost the same as the average rating.
         </p>
         <p>
           On the <strong>Average</strong> tab we assume a typical spread of individual ratings
-          (a standard deviation of 1.0 star). On the <strong>Full</strong> tab you enter the
+          (a standard deviation of 1.0 stars). On the <strong>Full</strong> tab you enter the
           number of reviews at each star rating, and a Bayesian method is used that adds one
           imaginary vote at each star level, so a few identical reviews are never treated as
           certain.
