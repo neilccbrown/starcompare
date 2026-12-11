@@ -100,22 +100,34 @@
       <section class="explain">
         <h2>Technical detail</h2>
         <p>
-          We are calculating the confidence interval on the underlying true rating of the item.  The adjusted score is then the bottom end of this confidence interval, so we are roughly saying: we are 95% sure
-          the item's true rating is at least this. (For the statisticians out there: in 95% of multiverses where we saw this distribution of reviews, the adjusted score would be at or below the true average.)  With few reviews it drops well below the
-          average; with many it's almost the same as the average rating.
+          We are estimating the item's true rating (the average it would settle at with a very large number of reviews) and reporting a cautious lower bound for it: roughly, a value we are 95% sure the true rating is at least.  With few reviews it drops well below the
+          average; with many it's almost the same as the average rating.  (For the statisticians out there: the Full tab gives a one-sided 95% Bayesian credible bound, using a normal approximation to the posterior.  The Average tab gives a one-sided 95% frequentist confidence bound: if the reviews were collected afresh many times, the bound would be at or below the true average about 95% of the time, provided the assumed spread is right.)
         </p>
         <p>
-          On the <strong>Average</strong> tab we assume a typical spread of individual ratings
-          (a standard deviation of 1.0 stars). On the <strong>Full</strong> tab you enter the
-          number of reviews at each star rating, and a Bayesian method is used that adds one
-          imaginary vote at each star level, so a few identical reviews are never treated as
-          certain.
+          The two tabs use different methods, because they have different information to work with.
         </p>
         <p>
-          Based on Evan Miller's articles
-          <a href="https://www.evanmiller.org/how-not-to-sort-by-average-rating.html" rel="noopener">How Not To Sort By Average Rating</a>
-          and
-          <a href="https://www.evanmiller.org/ranking-items-with-star-ratings.html" rel="noopener">Ranking Items With Star Ratings</a>.
+          The <strong>Full</strong> tab, where you enter the number of reviews at each star rating,
+          follows Evan Miller's
+          <a href="https://www.evanmiller.org/ranking-items-with-star-ratings.html" rel="noopener">Ranking Items With Star Ratings</a>
+          directly. It adds one imaginary vote at each star level (so a few identical reviews are never
+          treated as certain), works out the mean and variance of the item's true average rating from
+          that, and takes a one-sided 95% lower bound (z&nbsp;=&nbsp;1.645). The article uses z&nbsp;=&nbsp;1.65
+          in its example; the difference is tiny.
+        </p>
+        <p>
+          The <strong>Average</strong> tab only knows the average and the number of reviews, so the
+          Full tab's method cannot be used. It takes its idea from Miller's
+          <a href="https://www.evanmiller.org/how-not-to-sort-by-average-rating.html" rel="noopener">How Not To Sort By Average Rating</a>:
+          rank by the lower bound of a confidence interval rather than by the raw average. That article's
+          formula (the Wilson score interval) is designed for up/down votes, though, not 5-star ratings,
+          so we do not use it. Instead we take the average minus a one-sided 95% margin of error,
+          <em>t</em>&nbsp;×&nbsp;SD&nbsp;÷&nbsp;&radic;<em>n</em>, where <em>n</em> is the number of reviews and <em>t</em>
+          is Student's t value for <em>n</em>&nbsp;&minus;&nbsp;1 degrees of freedom (which allows for the extra
+          uncertainty with very few reviews). SD is the spread of individual ratings, which we do not
+          know, so we assume 1.0 stars. This is our own adaptation, not Miller's, and it is only as good as
+          that assumption: results are rougher than on the Full tab, and the Full tab is the better choice
+          when you have the breakdown.
         </p>
       </section>
     </main>
