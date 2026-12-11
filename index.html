@@ -11,13 +11,22 @@
       <h1>Star Compare</h1>
       <p class="intro">Compare two star ratings fairly when the number of reviews differs.</p>
 
+      <h2 class="choose">What information do you have?</h2>
       <div class="tabs" role="tablist" aria-label="Rating input">
-        <button type="button" role="tab" data-tab="avg" aria-selected="true">Average</button>
-        <button type="button" role="tab" data-tab="full" aria-selected="false">Full</button>
+        <button type="button" role="tab" data-tab="avg" aria-selected="true"><span>4.4<span class="s">★</span> (39)</span></button>
+        <button type="button" role="tab" data-tab="full" aria-selected="false" aria-label="Number of reviews at each star rating">
+          <span class="mini" aria-hidden="true">
+            <i><b>5★</b><u style="width:70%"></u><em>27</em></i>
+            <i><b>4★</b><u style="width:35%"></u><em>7</em></i>
+            <i><b>3★</b><u style="width:15%"></u><em>3</em></i>
+            <i><b>2★</b><u style="width:8%"></u><em>1</em></i>
+            <i><b>1★</b><u style="width:5%"></u><em>1</em></i>
+          </span>
+        </button>
       </div>
 
       <div class="items">
-        <fieldset data-item data-mode="avg">
+        <fieldset data-item data-mode="avg" class="itemA">
           <legend>Item A</legend>
           <div data-panel="avg">
             <label>Average rating (1–5)
@@ -30,16 +39,20 @@
           <div data-panel="full" hidden>
             <p class="hint">Number of reviews at each star rating</p>
             <div class="starcounts">
-              <label>5★<input data-star="5" inputmode="text" autocomplete="off" placeholder="0" /></label>
-              <label>4★<input data-star="4" inputmode="text" autocomplete="off" placeholder="0" /></label>
-              <label>3★<input data-star="3" inputmode="text" autocomplete="off" placeholder="0" /></label>
-              <label>2★<input data-star="2" inputmode="text" autocomplete="off" placeholder="0" /></label>
-              <label>1★<input data-star="1" inputmode="text" autocomplete="off" placeholder="0" /></label>
+              <label class="starrow"><span class="lbl">5★</span><input data-star="5" inputmode="text" autocomplete="off" placeholder="0" /><span class="bar"><u data-bar="5"></u></span></label>
+              <label class="starrow"><span class="lbl">4★</span><input data-star="4" inputmode="text" autocomplete="off" placeholder="0" /><span class="bar"><u data-bar="4"></u></span></label>
+              <label class="starrow"><span class="lbl">3★</span><input data-star="3" inputmode="text" autocomplete="off" placeholder="0" /><span class="bar"><u data-bar="3"></u></span></label>
+              <label class="starrow"><span class="lbl">2★</span><input data-star="2" inputmode="text" autocomplete="off" placeholder="0" /><span class="bar"><u data-bar="2"></u></span></label>
+              <label class="starrow"><span class="lbl">1★</span><input data-star="1" inputmode="text" autocomplete="off" placeholder="0" /><span class="bar"><u data-bar="1"></u></span></label>
             </div>
           </div>
           <div class="result" data-result></div>
         </fieldset>
-        <fieldset data-item data-mode="avg">
+        <div class="compare" id="compare" aria-hidden="true">
+          <div class="vstack" data-vstack="0"></div>
+          <div class="vstack" data-vstack="1"></div>
+        </div>
+        <fieldset data-item data-mode="avg" class="itemB">
           <legend>Item B</legend>
           <div data-panel="avg">
             <label>Average rating (1–5)
@@ -52,15 +65,17 @@
           <div data-panel="full" hidden>
             <p class="hint">Number of reviews at each star rating</p>
             <div class="starcounts">
-              <label>5★<input data-star="5" inputmode="text" autocomplete="off" placeholder="0" /></label>
-              <label>4★<input data-star="4" inputmode="text" autocomplete="off" placeholder="0" /></label>
-              <label>3★<input data-star="3" inputmode="text" autocomplete="off" placeholder="0" /></label>
-              <label>2★<input data-star="2" inputmode="text" autocomplete="off" placeholder="0" /></label>
-              <label>1★<input data-star="1" inputmode="text" autocomplete="off" placeholder="0" /></label>
+              <label class="starrow"><span class="lbl">5★</span><input data-star="5" inputmode="text" autocomplete="off" placeholder="0" /><span class="bar"><u data-bar="5"></u></span></label>
+              <label class="starrow"><span class="lbl">4★</span><input data-star="4" inputmode="text" autocomplete="off" placeholder="0" /><span class="bar"><u data-bar="4"></u></span></label>
+              <label class="starrow"><span class="lbl">3★</span><input data-star="3" inputmode="text" autocomplete="off" placeholder="0" /><span class="bar"><u data-bar="3"></u></span></label>
+              <label class="starrow"><span class="lbl">2★</span><input data-star="2" inputmode="text" autocomplete="off" placeholder="0" /><span class="bar"><u data-bar="2"></u></span></label>
+              <label class="starrow"><span class="lbl">1★</span><input data-star="1" inputmode="text" autocomplete="off" placeholder="0" /><span class="bar"><u data-bar="1"></u></span></label>
             </div>
           </div>
           <div class="result" data-result></div>
         </fieldset>
+        <div class="rank" id="rank0"></div>
+        <div class="rank" id="rank1"></div>
       </div>
 
       <button type="button" id="example" class="small">Show an example</button>
@@ -71,6 +86,11 @@
 
       <section class="explain">
         <h2>How it works</h2>
+        <p>Explanation to be written.</p>
+      </section>
+
+      <section class="explain">
+        <h2>Technical detail</h2>
         <p>
           A rating from a handful of reviews is less trustworthy than the same rating from
           hundreds. The <strong>adjusted score</strong> is a cautious estimate: we are 95% sure

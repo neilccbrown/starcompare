@@ -147,29 +147,88 @@ tabs.forEach((tab) =>
       item.querySelectorAll('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== tab.dataset.tab));
     });
     update();
+    syncExample();
   })
 );
 
 // A higher average from few reviews loses to a slightly lower one backed by many.
 const EXAMPLE = [{ avg: '4.8', count: '8' }, { avg: '4.4', count: '1.2K' }];
+const EXAMPLE_FULL = [
+  { 5: '7', 4: '1', 3: '', 2: '', 1: '' },
+  { 5: '700', 4: '350', 3: '90', 2: '30', 1: '30' },
+];
 const exampleButton = document.getElementById('example');
 let filling = false;
 exampleButton.addEventListener('click', () => {
-  document.querySelector('[data-tab="avg"]').click();
   filling = true;
   items.forEach((item, i) => {
+    if (item.dataset.mode === 'full') {
+      for (const k of [1, 2, 3, 4, 5]) item.querySelector(`[data-star="${k}"]`).value = EXAMPLE_FULL[i][k];
+      item.querySelector('[data-star="5"]').dispatchEvent(new Event('input', { bubbles: true }));
+      return;
+    }
     item.querySelector('[data-avg]').value = EXAMPLE[i].avg;
     item.querySelector('[data-count]').value = EXAMPLE[i].count;
     item.querySelector('[data-avg]').dispatchEvent(new Event('input', { bubbles: true }));
   });
   filling = false;
 });
-// Once the user types or taps in a value of their own, the example is no longer needed.
-document.addEventListener('input', () => {
-  if (!filling) exampleButton.hidden = true;
+// The example is offered whenever every box in the currently shown mode is blank.
+function syncExample() {
+  const blank = items.every((item) =>
+    [...item.querySelectorAll(`[data-panel="${item.dataset.mode}"] input`)].every((i) => i.value.trim() === '')
+  );
+  exampleButton.hidden = !blank;
+}
+document.addEventListener('input', syncExample);
+syncExample();
+
+// Two stacks of five stars between the items, filled from the bottom up by adjusted score.
+const vstacks = [...document.querySelectorAll('[data-vstack]')];
+vstacks.forEach((stack) => {
+  for (let i = 0; i < 5; i++) {
+    const star = document.createElement('span');
+    star.className = 'vstar';
+    star.innerHTML = starSvg('outline', false) + `<span class="vfill">${starSvg('solid', true)}</span>`;
+    stack.append(star);
+  }
 });
+const compare = document.getElementById('compare');
+function paintStacks(rows) {
+  compare.classList.toggle('empty', rows.some((r) => r === null));
+  vstacks.forEach((stack, k) => {
+    const lo = rows[k] ? rows[k].lo : 0;
+    [...stack.children].forEach((star, i) => {
+      star.querySelector('.vfill').style.height = `${Math.max(0, Math.min(1, lo - i)) * 100}%`;
+    });
+  });
+  const ranks = [0, 1].map((k) => document.getElementById(`rank${k}`));
+  ranks.forEach((r) => { r.textContent = ''; r.classList.remove('win'); });
+  if (rows.some((r) => r === null)) return;
+  const [a, b] = rows.map((r) => r.lo);
+  const tie = Math.abs(a - b) < 0.005;
+  ranks.forEach((r, k) => {
+    const mine = rows[k].lo.toFixed(2);
+    const win = rows[k].lo > rows[1 - k].lo;
+    r.textContent = `${tie ? 'Tie' : win ? 'Winner' : 'Loser'} (${mine})`;
+    r.classList.toggle('win', win && !tie);
+  });
+}
+
+function paintBars(item) {
+  const counts = [1, 2, 3, 4, 5].map((k) => {
+    const text = item.querySelector(`[data-star="${k}"]`).value;
+    const n = text.trim() === '' ? 0 : parseCount(text);
+    return Number.isFinite(n) ? n : 0;
+  });
+  const max = Math.max(...counts, 1);
+  counts.forEach((n, i) => {
+    item.querySelector(`[data-bar="${i + 1}"]`).style.width = `${(n / max) * 100}%`;
+  });
+}
 
 function update() {
+  items.forEach(paintBars);
   const rows = items.map((item) => {
     const out = item.querySelector('[data-result]');
     const v = read(item);
@@ -185,6 +244,7 @@ function update() {
     return row;
   });
 
+  paintStacks(rows);
   renderCharts(charts, rows[0], rows[1]);
   if (rows.some((r) => r === null)) {
     verdict.textContent = '';
