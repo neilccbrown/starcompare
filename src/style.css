@@ -85,3 +85,4 @@ button.small:hover { background: #ffffff1a; }
 .mini b { font-weight: normal; text-align: left; color: var(--star); }
 .mini u { display: block; height: 0.45rem; background: var(--star); border-radius: 1px; }
 .mini em { font-style: normal; text-align: right; }
+.charts summary { cursor: pointer; text-align: center; opacity: 0.85; text-decoration: underline; }
