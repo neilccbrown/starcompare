@@ -199,7 +199,7 @@ function paintStacks(rows) {
   vstacks.forEach((stack, k) => {
     const lo = rows[k] ? rows[k].lo : 0;
     [...stack.children].forEach((star, i) => {
-      star.querySelector('.vfill').style.height = `${Math.max(0, Math.min(1, lo - i)) * 100}%`;
+      star.querySelector('.vfill').style.setProperty('--p', `${Math.max(0, Math.min(1, lo - i)) * 100}%`);
     });
   });
   const ranks = [0, 1].map((k) => document.getElementById(`rank${k}`));

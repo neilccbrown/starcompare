@@ -18,7 +18,10 @@ legend { margin: 0 auto; padding: 0 0.5rem; }
   grid-template-areas: "a c b" "ra . rb"; align-items: start; }
 .itemA { grid-area: a; } .itemB { grid-area: b; } .compare { grid-area: c; } #rank0 { grid-area: ra; } #rank1 { grid-area: rb; }
 @media (max-width: 40rem) {
-  .items { grid-template-columns: 1fr; grid-template-areas: "a" "ra" "c" "b" "rb"; }
+  .items { grid-template-columns: 1fr; grid-template-areas: "a" "ra" "c" "rb" "b"; }
+  .items .compare { flex-direction: column; align-items: center; }
+  .compare .vstack { flex-direction: row; }
+  .compare .vstar .vfill { right: auto; height: 100%; width: var(--p, 0%); }
 }
 .compare { display: flex; gap: 0.6rem; align-self: stretch; align-items: flex-end; justify-content: center; padding: 0 0.25rem; }
 .compare.empty .vstack { visibility: hidden; }
@@ -26,7 +29,7 @@ legend { margin: 0 auto; padding: 0 0.5rem; }
 .vstar { position: relative; width: var(--w); height: calc(var(--w) * 20 / 20.8); }
 .vstar svg { position: absolute; left: 0; bottom: 0; width: var(--w); height: calc(var(--w) * 20 / 20.8); }
 .vstar .outline path { stroke: var(--star); stroke-width: 1.4; stroke-linejoin: round; opacity: 0.5; }
-.vstar .vfill { position: absolute; left: 0; right: 0; bottom: 0; overflow: hidden; height: 0; }
+.vstar .vfill { position: absolute; left: 0; right: 0; bottom: 0; overflow: hidden; height: var(--p, 0%); }
 .vstar .solid path { fill: var(--star); stroke: var(--star); stroke-width: 1.4; stroke-linejoin: round; }
 .rank { text-align: center; font-weight: 600; font-size: 1.1rem; min-height: 1.6rem; }
 .rank.win { color: var(--star); }
