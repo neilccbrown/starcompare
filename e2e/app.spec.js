@@ -4,6 +4,9 @@ import { item, fillAvg, fillStars, useFull, useAvg, adjusted, expectNoResult } f
 const verdict = (page) => page.locator('#verdict');
 
 test.beforeEach(async ({ page }) => {
+  // Don't hit Cloudflare analytics from tests (avoids CORS errors and fake traffic).
+  await page.route(/cloudflareinsights\.com/, (route) =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
   await page.goto('/');
 });
 
