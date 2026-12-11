@@ -1,7 +1,9 @@
-import { adjustedScore } from './wilson.js';
+import { boundsFromAverage, boundsFromCounts } from './score.js';
+import { renderCharts } from './charts.js';
 
 const items = [...document.querySelectorAll('[data-item]')];
 const verdict = document.getElementById('verdict');
+const charts = document.getElementById('charts');
 
 // "." or "," followed by exactly three digits groups thousands ("4,500" and "4.500" are 4500).
 // With a K suffix, a number written that way is still grouped ("4.500K" = 4.5 million);
@@ -19,11 +21,19 @@ function parseCount(text) {
   return Number(d[1]) * 1000 + Number(d[2].padEnd(3, '0').slice(0, 3));
 }
 
+// Returns { avg, count, lo, hi } for an item in its current mode, or null if the input is not usable.
 function read(item) {
+  if (item.dataset.mode === 'full') {
+    const counts = [1, 2, 3, 4, 5].map((k) => {
+      const text = item.querySelector(`[data-star="${k}"]`).value;
+      return text.trim() === '' ? 0 : parseCount(text);
+    });
+    return counts.every(Number.isInteger) ? boundsFromCounts(counts) : null;
+  }
   const avg = parseFloat(item.querySelector('[data-avg]').value);
   const count = parseCount(item.querySelector('[data-count]').value);
   if (!(avg >= 0 && avg <= 5) || !Number.isInteger(count) || count < 1) return null;
-  return { avg, count };
+  return boundsFromAverage(avg, count);
 }
 
 // The star glyph spans x 2.4..21.6 inside a 20.8-wide box (0.8 padding each side).
@@ -126,24 +136,61 @@ function setupStars(item) {
 items.forEach(setupStars);
 items[0].querySelector('[data-avg]').focus();
 
+// One selector switches both items between "Average" and "Full" input, so they are always
+// compared on the same basis.
+const tabs = [...document.querySelectorAll('[data-tab]')];
+tabs.forEach((tab) =>
+  tab.addEventListener('click', () => {
+    tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+    items.forEach((item) => {
+      item.dataset.mode = tab.dataset.tab;
+      item.querySelectorAll('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== tab.dataset.tab));
+    });
+    update();
+  })
+);
+
+// A higher average from few reviews loses to a slightly lower one backed by many.
+const EXAMPLE = [{ avg: '4.8', count: '8' }, { avg: '4.4', count: '1.2K' }];
+const exampleButton = document.getElementById('example');
+let filling = false;
+exampleButton.addEventListener('click', () => {
+  document.querySelector('[data-tab="avg"]').click();
+  filling = true;
+  items.forEach((item, i) => {
+    item.querySelector('[data-avg]').value = EXAMPLE[i].avg;
+    item.querySelector('[data-count]').value = EXAMPLE[i].count;
+    item.querySelector('[data-avg]').dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  filling = false;
+});
+// Once the user types or taps in a value of their own, the example is no longer needed.
+document.addEventListener('input', () => {
+  if (!filling) exampleButton.hidden = true;
+});
+
 function update() {
-  const scores = items.map((item) => {
+  const rows = items.map((item) => {
     const out = item.querySelector('[data-result]');
     const v = read(item);
     if (!v) {
       out.textContent = '';
       return null;
     }
-    const adj = adjustedScore(v.avg, v.count);
-    out.innerHTML = `<span>Raw <b>${v.avg.toFixed(2)}</b></span><span>Adjusted <b>${adj.toFixed(2)}</b></span>`;
-    return adj;
+    const row = v;
+    const detail = item.dataset.mode === 'full'
+      ? `<span class="sub">avg ${v.avg.toFixed(2)} from ${v.count.toLocaleString('en')} reviews</span>`
+      : '';
+    out.innerHTML = `<span>Adjusted <b>${row.lo.toFixed(2)}</b></span>${detail}`;
+    return row;
   });
 
-  if (scores.some((s) => s === null)) {
+  renderCharts(charts, rows[0], rows[1]);
+  if (rows.some((r) => r === null)) {
     verdict.textContent = '';
     return;
   }
-  const [a, b] = scores;
+  const [a, b] = rows.map((r) => r.lo);
   if (Math.abs(a - b) < 0.005) verdict.textContent = 'Too close to call.';
   else verdict.textContent = `Item ${a > b ? 'A' : 'B'} ranks higher by ${Math.abs(a - b).toFixed(2)} stars.`;
 }

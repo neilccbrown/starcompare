@@ -11,47 +11,88 @@
       <h1>Star Compare</h1>
       <p class="intro">Compare two star ratings fairly when the number of reviews differs.</p>
 
+      <div class="tabs" role="tablist" aria-label="Rating input">
+        <button type="button" role="tab" data-tab="avg" aria-selected="true">Average</button>
+        <button type="button" role="tab" data-tab="full" aria-selected="false">Full</button>
+      </div>
+
       <div class="items">
-        <fieldset data-item>
+        <fieldset data-item data-mode="avg">
           <legend>Item A</legend>
-          <label>Average rating (1–5)
-            <input data-avg inputmode="decimal" autocomplete="off" placeholder="4.4" />
-          </label>
-          <label>Number of reviews
-            <input data-count inputmode="text" autocomplete="off" placeholder="39" />
-          </label>
+          <div data-panel="avg">
+            <label>Average rating (1–5)
+              <input data-avg inputmode="decimal" autocomplete="off" placeholder="4.4" />
+            </label>
+            <label>Number of reviews
+              <input data-count inputmode="text" autocomplete="off" placeholder="39" />
+            </label>
+          </div>
+          <div data-panel="full" hidden>
+            <p class="hint">Number of reviews at each star rating</p>
+            <div class="starcounts">
+              <label>5★<input data-star="5" inputmode="text" autocomplete="off" placeholder="0" /></label>
+              <label>4★<input data-star="4" inputmode="text" autocomplete="off" placeholder="0" /></label>
+              <label>3★<input data-star="3" inputmode="text" autocomplete="off" placeholder="0" /></label>
+              <label>2★<input data-star="2" inputmode="text" autocomplete="off" placeholder="0" /></label>
+              <label>1★<input data-star="1" inputmode="text" autocomplete="off" placeholder="0" /></label>
+            </div>
+          </div>
           <div class="result" data-result></div>
         </fieldset>
-        <fieldset data-item>
+        <fieldset data-item data-mode="avg">
           <legend>Item B</legend>
-          <label>Average rating (1–5)
-            <input data-avg inputmode="decimal" autocomplete="off" placeholder="4.6" />
-          </label>
-          <label>Number of reviews
-            <input data-count inputmode="text" autocomplete="off" placeholder="1.1K" />
-          </label>
+          <div data-panel="avg">
+            <label>Average rating (1–5)
+              <input data-avg inputmode="decimal" autocomplete="off" placeholder="4.6" />
+            </label>
+            <label>Number of reviews
+              <input data-count inputmode="text" autocomplete="off" placeholder="1.1K" />
+            </label>
+          </div>
+          <div data-panel="full" hidden>
+            <p class="hint">Number of reviews at each star rating</p>
+            <div class="starcounts">
+              <label>5★<input data-star="5" inputmode="text" autocomplete="off" placeholder="0" /></label>
+              <label>4★<input data-star="4" inputmode="text" autocomplete="off" placeholder="0" /></label>
+              <label>3★<input data-star="3" inputmode="text" autocomplete="off" placeholder="0" /></label>
+              <label>2★<input data-star="2" inputmode="text" autocomplete="off" placeholder="0" /></label>
+              <label>1★<input data-star="1" inputmode="text" autocomplete="off" placeholder="0" /></label>
+            </div>
+          </div>
           <div class="result" data-result></div>
         </fieldset>
       </div>
 
+      <button type="button" id="example" class="small">Show an example</button>
+
       <p id="verdict" aria-live="polite"></p>
+
+      <section id="charts" class="charts"></section>
 
       <section class="explain">
         <h2>How it works</h2>
         <p>
           A rating from a handful of reviews is less trustworthy than the same rating from
-          hundreds. The <strong>adjusted score</strong> is the lower end of a 95% confidence
-          range for the item's true rating (the Wilson lower bound, z = 1.96): roughly, "how
-          good is this at least, given how little we know?" With few reviews it drops well
-          below the raw average; with many it converges to it.
+          hundreds. The <strong>adjusted score</strong> is a cautious estimate: we are 95% sure
+          the item's true rating is at least this. With few reviews it drops well below the
+          average; with many it converges to it.
         </p>
         <p>
-          Based on Evan Miller's article
-          <a href="https://www.evanmiller.org/how-not-to-sort-by-average-rating.html" rel="noopener">How Not To Sort By Average Rating</a>.
+          On the <strong>Average</strong> tab we assume a typical spread of individual ratings
+          (a standard deviation of 1.5 stars). On the <strong>Full</strong> tab you enter the
+          number of reviews at each star rating, and a Bayesian method is used that adds one
+          imaginary vote at each star level, so a few identical reviews are never treated as
+          certain.
+        </p>
+        <p>
+          Based on Evan Miller's articles
+          <a href="https://www.evanmiller.org/how-not-to-sort-by-average-rating.html" rel="noopener">How Not To Sort By Average Rating</a>
+          and
+          <a href="https://www.evanmiller.org/ranking-items-with-star-ratings.html" rel="noopener">Ranking Items With Star Ratings</a>.
         </p>
         <p class="caveat">
-          This is a cautious approximation. It treats the 1–5 average as a proportion, which
-          ignores how the ratings are actually spread across stars.
+          The assumed spread is a rough guess; real products vary. Ranges also cannot detect
+          fake or manipulated reviews, which make a rating look more certain than it is.
         </p>
       </section>
     </main>
