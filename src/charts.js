@@ -29,6 +29,6 @@ export function renderCharts(el, a, b) {
       <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Range of true rating for each item">
         <line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="#fff6"/>${ticks}${body}
       </svg>
-      <p class="note">The big dot is the adjusted score: we are 95% sure the true rating is at least this. The white notch is the average star rating. A long bar to the right of the dot means few reviews and more uncertainty.</p>
+      <p class="note">The big dot is the adjusted score: a cautious estimate of the true rating. Our method is designed so that, 95% of the time, a score worked out this way will not be higher than the true rating. The white notch is the average star rating. A long bar to the right of the dot means few reviews and more uncertainty.</p>
     </figure></details>`;
 }

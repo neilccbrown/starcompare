@@ -1,6 +1,6 @@
 // Spread (standard deviation) of a single star rating, assumed when only the average is known.
 export const ASSUMED_SD = 1.0;
-// One-sided 95%: we are 95% sure the true rating is above the lower bound.
+// One-sided 95% confidence interval: in 95% of repeated samples, the lower bound is at or below the true rating.
 const Z = 1.645;
 
 // One-sided 95% critical value of Student's t (Cornish-Fisher expansion about the normal).
