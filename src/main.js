@@ -32,7 +32,7 @@ function read(item) {
   }
   const avg = parseFloat(item.querySelector('[data-avg]').value);
   const count = parseCount(item.querySelector('[data-count]').value);
-  if (!(avg >= 0 && avg <= 5) || !Number.isInteger(count) || count < 1) return null;
+  if (!(avg >= 1 && avg <= 5) || !Number.isInteger(count) || count < 1) return null;
   return boundsFromAverage(avg, count);
 }
 
@@ -68,7 +68,7 @@ function setupStars(item) {
 
   const paint = () => {
     const t = parseTenths(input.value);
-    const valid = t !== null && t >= 0 && t <= 50;
+    const valid = t !== null && t >= 10 && t <= 50;
     stars.forEach((star, i) => {
       const part = valid ? Math.max(0, Math.min(10, t - i * 10)) : 0;
       star.querySelector('.current').style.width = `${fillPercent(part)}%`;
@@ -83,9 +83,9 @@ function setupStars(item) {
     });
     const r = stars[i].getBoundingClientRect();
     const frac = (((clientX - r.left) / r.width) * BOX - PAD) / SPAN * 10;
-    // First star may go down to 0.0; later stars start at their own 0.1 step.
-    const part = i === 0 ? Math.round(frac) : Math.ceil(frac);
-    return i * 10 + Math.min(10, Math.max(i === 0 ? 0 : 1, part));
+    // The minimum rating is 1.0 (a full first star); later stars start at their own 0.1 step.
+    const part = i === 0 ? 10 : Math.ceil(frac);
+    return i * 10 + Math.min(10, Math.max(i === 0 ? 10 : 1, part));
   };
   const tip = document.createElement('div');
   tip.className = 'tip';

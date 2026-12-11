@@ -1,5 +1,5 @@
 // Spread (standard deviation) of a single star rating, assumed when only the average is known.
-export const ASSUMED_SD = 1.5;
+export const ASSUMED_SD = 1.0;
 // One-sided 95%: we are 95% sure the true rating is above the lower bound.
 const Z = 1.645;
 
@@ -8,7 +8,8 @@ function tCritical(df) {
   return Z + (Z ** 3 + Z) / (4 * df) + (5 * Z ** 5 + 16 * Z ** 3 + 3 * Z) / (96 * df * df);
 }
 
-const bounds = (centre, half) => ({ lo: Math.max(0, centre - half), hi: Math.min(5, centre + half) });
+// Ratings run from 1 to 5 stars, so the interval never leaves that range.
+const bounds = (centre, half) => ({ lo: Math.max(1, centre - half), hi: Math.min(5, centre + half) });
 
 // Only the average and review count are known, so assume a typical spread of individual ratings.
 export function boundsFromAverage(avg, count) {
